@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ restaurant_name }} — Demo Mode</title>
+    <link rel="stylesheet" href="/static/css/dashboard.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌶️</text></svg>">
+    <script>
+        window.LATENCY_TARGET = parseInt("{{ latency_target }}") || 800;
+        window.RESTAURANT_NAME = "{{ restaurant_name }}";
+    </script>
+</head>
+<body>
+    <div class="bg-grid"></div>
+    <div class="app-container">
+        <header class="header">
+            <div class="header-brand">
+                <div class="header-logo">🎭</div>
+                <div class="header-title">
+                    <h1>Demo Simulator</h1>
+                    <span>Interactive Voice Booking Demo — No Phone Required</span>
+                </div>
+            </div>
+            <div class="header-status">
+                <a href="/" class="btn btn-ghost">← Back to Dashboard</a>
+            </div>
+        </header>
+
+        <div class="panel" style="margin-bottom: 24px;">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <span class="icon">🎬</span> Demo Scenarios
+                </div>
+            </div>
+            <div class="demo-controls">
+                <button class="btn btn-primary" onclick="dashboard.runFullDemo()" id="btn-full-demo">
+                    🚀 Run Complete Demo (Tamil Booking → Conflict → Resolution)
+                </button>
+            </div>
+            <div class="panel-body" style="padding: 24px;">
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;">
+                    <div class="log-item" style="flex-direction: column; margin: 0;">
+                        <div class="log-meta">
+                            <span class="log-lang tamil">தமிழ்</span>
+                            <span class="log-sender">Demo 1</span>
+                        </div>
+                        <div class="log-text" style="margin-top: 8px;">Tamil caller books 8 PM for 4 guests</div>
+                        <div class="log-latency" style="margin-top: 8px;">Expected: ✅ Booking confirmed</div>
+                    </div>
+                    <div class="log-item conflict" style="flex-direction: column; margin: 0;">
+                        <div class="log-meta">
+                            <span class="log-lang english">EN</span>
+                            <span class="log-sender">Demo 2</span>
+                        </div>
+                        <div class="log-text" style="margin-top: 8px;">English caller tries same 8 PM slot</div>
+                        <div class="log-latency" style="margin-top: 8px;">Expected: ⚠️ Conflict detected</div>
+                    </div>
+                    <div class="log-item success" style="flex-direction: column; margin: 0;">
+                        <div class="log-meta">
+                            <span class="log-lang english">EN</span>
+                            <span class="log-sender">Demo 3</span>
+                        </div>
+                        <div class="log-text" style="margin-top: 8px;">Caller accepts 8:30 PM alternative</div>
+                        <div class="log-latency" style="margin-top: 8px;">Expected: ✅ Alternative booked</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-grid">
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title"><span class="icon">💬</span> Conversation Log</div>
+                    <span class="panel-badge live">● Live</span>
+                </div>
+                <div class="panel-body" id="transcript-log" style="max-height: 600px;">
+                    <div class="empty-state">
+                        <div class="icon">🎬</div>
+                        <h3>Ready for demo</h3>
+                        <p>Click "Run Complete Demo" to start the wow sequence</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title"><span class="icon">📋</span> Live Bookings</div>
+                    <span class="panel-badge count" id="booking-count">0</span>
+                </div>
+                <div class="panel-body">
+                    <table class="booking-table">
+                        <thead>
+                            <tr>
+                                <th>Slot</th>
+                                <th>Guest</th>
+                                <th>Party</th>
+                                <th>Lang</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bookings-tbody">
+                            <tr>
+                                <td colspan="5" style="text-align:center; padding:30px; color:var(--text-muted);">
+                                    Bookings will appear here live during the demo
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="{{ restaurant_name }} — Real-time Multilingual Voice AI Restaurant Booking Dashboard">
+    <title>{{ restaurant_name }} — AI Voice Booking Agent</title>
+    <link rel="stylesheet" href="/static/css/dashboard.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌶️</text></svg>">
+    <script>
+        window.LATENCY_TARGET = parseInt("{{ latency_target }}") || 800;
+        window.RESTAURANT_NAME = "{{ restaurant_name }}";
+    </script>
+</head>
+<body>
+    <div class="bg-grid"></div>
+    
+    <div class="app-container">
+        <!-- ══════════ HEADER ══════════ -->
+        <header class="header">
+            <div class="header-brand">
+                <div class="header-logo">🌶️</div>
+                <div class="header-title">
+                    <h1>{{ restaurant_name }}</h1>
+                    <span>Multilingual Voice AI Booking Agent</span>
+                </div>
+            </div>
+            <div class="header-status">
+                <div id="active-call-indicator" class="call-indicator">
+                    No Active Calls
+                </div>
+                <div class="status-badge">
+                    <div id="ws-status-dot" class="status-dot inactive"></div>
+                    <span id="ws-status-text">Connecting...</span>
+                </div>
+                <div id="db-status" class="db-status unlocked">
+                    <span class="lock-icon">🔓</span> DB Available
+                </div>
+            </div>
+        </header>
+
+        <!-- ══════════ STATS ROW ══════════ -->
+        <div class="stats-grid">
+            <div class="stat-card accent-primary" id="stat-total-bookings">
+                <div class="stat-label">Total Bookings</div>
+                <div class="stat-value">0</div>
+            </div>
+            <div class="stat-card accent-success" id="stat-active-calls">
+                <div class="stat-label">Active Calls</div>
+                <div class="stat-value">0</div>
+            </div>
+            <div class="stat-card accent-english" id="stat-avg-latency">
+                <div class="stat-label">Avg Latency</div>
+                <div class="stat-value">0<span class="stat-unit">ms</span></div>
+            </div>
+            <div class="stat-card accent-tamil" id="stat-tamil-calls">
+                <div class="stat-label">Tamil Calls</div>
+                <div class="stat-value">0</div>
+            </div>
+            <div class="stat-card accent-english" id="stat-english-calls">
+                <div class="stat-label">English Calls</div>
+                <div class="stat-value">0</div>
+            </div>
+            <div class="stat-card accent-danger" id="stat-conflicts">
+                <div class="stat-label">Conflicts Handled</div>
+                <div class="stat-value">0</div>
+            </div>
+        </div>
+
+        <!-- ══════════ PIPELINE INDICATOR ══════════ -->
+        <div class="panel" style="margin-bottom: 24px;">
+            <div class="pipeline-stages">
+                <div class="pipeline-stage" id="pipeline-stt">🎤 STT</div>
+                <span class="pipeline-arrow">→</span>
+                <div class="pipeline-stage" id="pipeline-llm">🧠 LLM</div>
+                <span class="pipeline-arrow">→</span>
+                <div class="pipeline-stage" id="pipeline-booking">📦 Booking</div>
+                <span class="pipeline-arrow">→</span>
+                <div class="pipeline-stage" id="pipeline-tts">🔊 TTS</div>
+                <span class="pipeline-arrow" style="margin-left: 16px;">│</span>
+                <div style="margin-left: 8px; flex: 1;"></div>
+                <!-- Latency Meter Inline -->
+                <div class="latency-meter" style="flex: 2; margin-left: 16px;">
+                    <div class="latency-bar">
+                        <span class="latency-label">STT</span>
+                        <div class="latency-track"><div class="latency-fill stt" id="latency-fill-stt" style="width: 0%"></div></div>
+                        <span class="latency-value" id="latency-value-stt">0 ms</span>
+                    </div>
+                    <div class="latency-bar">
+                        <span class="latency-label">LLM</span>
+                        <div class="latency-track"><div class="latency-fill llm" id="latency-fill-llm" style="width: 0%"></div></div>
+                        <span class="latency-value" id="latency-value-llm">0 ms</span>
+                    </div>
+                    <div class="latency-bar">
+                        <span class="latency-label">TTS</span>
+                        <div class="latency-track"><div class="latency-fill tts" id="latency-fill-tts" style="width: 0%"></div></div>
+                        <span class="latency-value" id="latency-value-tts">0 ms</span>
+                    </div>
+                    <div class="latency-bar">
+                        <span class="latency-label">Total</span>
+                        <div class="latency-track"><div class="latency-fill total" id="latency-fill-total" style="width: 0%"></div></div>
+                        <span class="latency-value" id="latency-value-total">0 ms</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════ MAIN GRID ══════════ -->
+        <div class="main-grid">
+            <!-- LEFT: Live Transcript -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span class="icon">💬</span> Live Transcript
+                    </div>
+                    <div style="display:flex; gap:8px; align-items:center;">
+                        <span class="panel-badge live">● Live</span>
+                        <span class="panel-badge count" id="transcript-count">0</span>
+                    </div>
+                </div>
+                
+                <!-- Demo Controls -->
+                <div class="demo-controls">
+                    <button class="btn btn-primary" onclick="dashboard.runFullDemo()">
+                        🎬 Run Full Demo
+                    </button>
+                    <button class="btn btn-tamil" onclick="document.getElementById('demo-text-input').value='வணக்கம், இன்று இரவு 8 மணிக்கு 4 பேருக்கு ஒரு மேஜை வேண்டும்'; document.getElementById('demo-lang-select').value='ta';">
+                        தமிழ் Demo
+                    </button>
+                    <button class="btn btn-english" onclick="document.getElementById('demo-text-input').value='Hi, I want to book a table for 2 at 8 PM tonight'; document.getElementById('demo-lang-select').value='en';">
+                        English Demo
+                    </button>
+                </div>
+                
+                <div class="demo-input-group">
+                    <input type="text" id="demo-text-input" class="demo-input" 
+                           placeholder="Type a message to simulate a caller...">
+                    <select id="demo-lang-select" class="demo-input">
+                        <option value="en">🇬🇧 English</option>
+                        <option value="ta">🇮🇳 தமிழ்</option>
+                    </select>
+                    <select id="demo-caller-select" class="demo-input">
+                        <option value="caller_1">📞 Caller 1</option>
+                        <option value="caller_2">📞 Caller 2</option>
+                    </select>
+                    <button class="btn btn-success" onclick="dashboard.sendDemoMessage()">
+                        Send →
+                    </button>
+                </div>
+                
+                <div class="panel-body" id="transcript-log">
+                    <div class="empty-state">
+                        <div class="icon">🎤</div>
+                        <h3>No transcripts yet</h3>
+                        <p>Click "Run Full Demo" or type a message to begin</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: Bookings -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span class="icon">📋</span> Reservations
+                    </div>
+                    <span class="panel-badge count" id="booking-count">0</span>
+                </div>
+                <div class="panel-body">
+                    <table class="booking-table">
+                        <thead>
+                            <tr>
+                                <th>Slot</th>
+                                <th>Guest</th>
+                                <th>Party</th>
+                                <th>Lang</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bookings-tbody">
+                            <tr>
+                                <td colspan="5" style="text-align:center; padding:30px; color:var(--text-muted);">
+                                    No bookings yet — run the demo to see them appear!
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════ ARCHITECTURE DIAGRAM ══════════ -->
+        <div class="panel" style="margin-top: 0;">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <span class="icon">🏗️</span> System Architecture
+                </div>
+            </div>
+            <div class="arch-diagram">
+┌───────────────────────────────────────────────────────────────────────────────────────┐
+│                          VOICE AI BOOKING PIPELINE                            │
+├───────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                       │
+│   📞 Twilio Call ──→ 🔌 WebSocket ──→ 🎤 Faster-Whisper (STT)                        │
+│                                          │                                            │
+│                                          ▼                                            │
+│                                    🌍 Language Detect                                 │
+│                                    (Tamil / English)                                  │
+│                                          │                                            │
+│                                          ▼                                            │
+│                                    🧠 Groq LLM (Llama 3)                             │
+│                                    Slot Extraction:                                   │
+│                                    • Date, Time, Party Size                           │
+│                                          │                                            │
+│                                          ▼                                            │
+│                                    📦 SQLite Booking DB                               │
+│                                    ┌──────────────┐                                   │
+│                                    │ slot UNIQUE   │──→ ✅ Confirmed                  │
+│                                    │ constraint    │──→ ⚠️ Conflict → Alternative     │
+│                                    └──────────────┘                                   │
+│                                          │                                            │
+│                                          ▼                                            │
+│                                    🔊 Edge TTS                                        │
+│                                    (Tamil / English voice)                            │
+│                                          │                                            │
+│                                          ▼                                            │
+│   📞 Caller hears ◀── 🔌 WebSocket ◀── 🎵 Audio Response                             │
+│                                                                                       │
+│   📊 Dashboard ◀──── WebSocket ◀──── Live Updates (transcript, bookings, latency)     │
+│                                                                                       │
+└───────────────────────────────────────────────────────────────────────────────────────┘
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/dashboard.js"></script>
+</body>
+</html>
