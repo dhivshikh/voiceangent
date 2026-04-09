@@ -69,12 +69,17 @@ voice-agent/
 - **Twilio Account** (optional — demo works without it)
 - **ngrok** (optional — for exposing to Twilio)
 
-### 1. Setup
+### 1. Clone the Repository
 
 ```bash
-# Clone and enter project
-cd voice-agent
+# Clone the project
+git clone https://github.com/dhivshikh/voiceangent.git
+cd voiceangent
+```
 
+### 2. Setup
+
+```bash
 # Create virtual environment
 python -m venv venv
 venv\Scripts\activate       # Windows
@@ -84,7 +89,7 @@ venv\Scripts\activate       # Windows
 pip install -r requirements.txt
 ```
 
-### 2. Configure Environment
+### 3. Configure Environment
 
 ```bash
 # Copy example env
@@ -95,17 +100,17 @@ copy .env.example .env      # Windows
 # GROQ_API_KEY=gsk_your_key_here
 ```
 
-### 3. Run
+### 4. Run
 
 ```bash
 uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
-### 4. Open Dashboard
+### 5. Open Dashboard
 
 Navigate to: **http://localhost:8000**
 
-### 5. Try the Demo
+### 6. Try the Demo
 
 Click **"🎬 Run Full Demo"** on the dashboard — no phone call needed!
 
